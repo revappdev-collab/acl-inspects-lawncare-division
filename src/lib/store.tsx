@@ -339,9 +339,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [invoices] = useState<Invoice[]>(seedInvoices);
   const [notifications, setNotifications] = useState(seedNotifications);
   const [pushEnabled, setPushEnabled] = useState(true);
-  const [appearance, setAppearanceState] = useState<Appearance>(
-    () => (readStorage("appearance") as Appearance) || "system",
-  );
+  const [appearance, setAppearanceState] = useState<Appearance>("light");
   const [booking, setBookingState] = useState<BookingDraft>(emptyBooking);
   const [lastRequestId, setLastRequestId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -482,13 +480,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       pushEnabled,
       setPushEnabled,
       appearance,
-      setAppearance: (a) => {
-        writeStorage("appearance", a);
-        setAppearanceState(a);
-        const root = document.documentElement;
-        const preferDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const dark = a === "dark" || (a === "system" && preferDark);
-        root.classList.toggle("dark", dark);
+      setAppearance: (_a) => {
+        // App is locked to the light brand theme in every mode.
+        void _a;
+        writeStorage("appearance", "light");
+        setAppearanceState("light");
+        document.documentElement.classList.remove("dark");
+        document.documentElement.style.colorScheme = "light";
       },
       booking,
       setBooking: (patch) => setBookingState((b) => ({ ...b, ...patch })),

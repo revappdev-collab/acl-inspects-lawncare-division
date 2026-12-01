@@ -16,17 +16,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { toasts, dismissToast, appearance, hideTabBar } = useApp();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
+  // Always keep the light brand theme — never switch for system/dark mode.
   useEffect(() => {
     const root = document.documentElement;
-    const apply = () => {
-      const preferDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      const dark = appearance === "dark" || (appearance === "system" && preferDark);
-      root.classList.toggle("dark", dark);
-    };
-    apply();
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
+    root.classList.remove("dark");
+    root.style.colorScheme = "light";
   }, [appearance]);
 
   // Every new screen opens from the top

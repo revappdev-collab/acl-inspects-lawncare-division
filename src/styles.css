@@ -78,31 +78,32 @@
   --status-inset: var(--safe-top);
 }
 
+/* Dark mode disabled — always use the light brand theme (same tokens as :root). */
 .dark {
-  --primary: #a3e635;
-  --primary-dark: #8bc41f;
-  --primary-foreground: #041f14;
+  --primary: #062c1d;
+  --primary-dark: #041f14;
+  --primary-foreground: #f7faf8;
   --accent: #a3e635;
-  --accent-foreground: #041f14;
-  --background: #061510;
-  --surface: #0d2219;
-  --card: #0d2219;
-  --card-foreground: #f7faf8;
-  --popover: #0d2219;
-  --popover-foreground: #f7faf8;
-  --foreground: #f7faf8;
-  --text-secondary: #a8d4bc;
-  --muted: #143126;
-  --muted-foreground: #a8d4bc;
-  --secondary: #143126;
-  --secondary-foreground: #f7faf8;
-  --divider: rgba(255, 255, 255, 0.12);
-  --destructive: #f87171;
+  --accent-foreground: #062c1d;
+  --background: #f7faf8;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #090d0c;
+  --popover: #ffffff;
+  --popover-foreground: #090d0c;
+  --foreground: #090d0c;
+  --text-secondary: #3d5248;
+  --muted: #e8efe9;
+  --muted-foreground: #3d5248;
+  --secondary: #e8efe9;
+  --secondary-foreground: #062c1d;
+  --divider: #d4ddd8;
+  --destructive: #cf2e2e;
   --destructive-foreground: #ffffff;
   --success: #67a671;
   --warning: #fcb900;
-  --danger: #f87171;
-  --hairline: rgba(255, 255, 255, 0.12);
+  --danger: #cf2e2e;
+  --hairline: rgba(9, 13, 12, 0.12);
 }
 
 @layer base {
@@ -113,6 +114,7 @@
 
   html {
     overscroll-behavior: none;
+    color-scheme: light;
   }
 
   html,
