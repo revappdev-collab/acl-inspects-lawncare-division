@@ -1,86 +1,55 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
+  ArrowUpRight,
   Bell,
   CalendarPlus,
-  ChevronRight,
-  FileText,
   MapPin,
   MessageSquare,
   Phone,
   Star,
   Tag,
-  UserRound,
 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
-import { CallTextBar, CallTextInline } from "@/components/app/CallTextBar";
+import { useMemo, useState } from "react";
+import { CallTextBar } from "@/components/app/CallTextBar";
 import { OfferBanner } from "@/components/app/OfferBanner";
 import {
-  Badge,
-  Button,
-  Card,
   AppHeader,
+  Button,
   IconButton,
-  Input,
   LinkButton,
   ScreenContainer,
   Sheet,
 } from "@/components/app/primitives";
-import { BRAND, CONTACT, COVERAGE, STATS } from "@/config/brand";
+import { BRAND, CONTACT, STATS } from "@/config/brand";
 import {
   CORE_CATEGORIES,
-  FAQS,
   FEATURED_PRICING,
-  HOW_WE_WORK,
   IMAGES,
-  SHOWCASE,
   TESTIMONIALS,
-  WHO_WE_SERVE,
 } from "@/data/content";
 import { useApp } from "@/lib/store";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/home")({
   component: HomeScreen,
 });
 
-const QUICK_ACTIONS = [
-  { id: "book", label: "Book Service", icon: CalendarPlus, to: "/app/book" },
-  { id: "quote", label: "Get a Quote", icon: FileText, to: "/app/book" },
-  { id: "zip", label: "Check ZIP", icon: MapPin, to: "/app/coverage" },
-  { id: "call", label: "Call / Text", icon: Phone, action: "call" as const },
-  { id: "pricing", label: "Pricing", icon: Tag, to: "/app/pricing" },
-  { id: "plan", label: "My Plan", icon: UserRound, to: "/app/profile/plan" },
-] as const;
-
 function HomeScreen() {
   const { user, guest, notifications } = useApp();
   const navigate = useNavigate();
-  const [zip, setZip] = useState("");
-  const [zipResult, setZipResult] = useState<"idle" | "covered" | "uncovered">("idle");
   const [callSheet, setCallSheet] = useState(false);
-  const [faqOpen, setFaqOpen] = useState<number | null>(0);
-  const [testimonialIdx, setTestimonialIdx] = useState(0);
 
-  const name = user?.name?.split(" ")[0] || (guest ? "Guest" : "Guest");
+  const name = user?.name?.split(" ")[0] || (guest ? "there" : "there");
   const unread = useMemo(
     () => notifications.filter((n) => !n.read).length,
     [notifications],
   );
-
-  const checkZip = () => {
-    const cleaned = zip.trim();
-    if (cleaned.length < 5) {
-      setZipResult("idle");
-      return;
-    }
-    const covered = (COVERAGE.coveredZips as readonly string[]).includes(cleaned);
-    setZipResult(covered ? "covered" : "uncovered");
-  };
+  const spotlight = TESTIMONIALS[0];
+  const featured = FEATURED_PRICING[0];
 
   return (
     <ScreenContainer tabBarPadding callBarPadding>
       <AppHeader
-        title={`Hello, ${name}`}
+        title="ACL Lawncare"
         right={
           <>
             <div className="relative">
@@ -104,389 +73,158 @@ function HomeScreen() {
         }
       />
 
-      <div className="space-y-7 px-4 pb-6">
-        {/* Hero */}
-        <Card padded={false} className="overflow-hidden">
-          <div className="relative aspect-[16/10] overflow-hidden">
-            <img
-              src={IMAGES.homeHero}
-              alt="Professionally striped lawn"
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/35 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-4 text-primary-foreground">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">
-                {BRAND.heroOverline}
-              </p>
-              <h2 className="mt-1 font-display text-[26px] font-semibold leading-tight">
-                {BRAND.heroHeading}
-              </h2>
-            </div>
-          </div>
-          <div className="space-y-3 p-4">
-            <p className="text-[15px] leading-relaxed text-text-secondary">{BRAND.heroSubtext}</p>
-            <div className="grid grid-cols-2 gap-2">
-              <LinkButton to="/app/book" full>
-                Book Your Service
+      <div className="space-y-5 px-4 pb-8 pt-3">
+        {/* Greeting + hero */}
+        <section className="relative overflow-hidden rounded-xl">
+          <img
+            src={IMAGES.homeHero}
+            alt="Striped residential lawn"
+            className="aspect-[5/4] w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#041f14] via-[#062c1d]/55 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+            <p className="text-[13px] font-medium text-accent">Hello, {name}</p>
+            <h1 className="mt-1 max-w-[16ch] font-display text-[30px] font-bold leading-[1.1]">
+              Your property, cared for year-round.
+            </h1>
+            <p className="mt-2 max-w-[28ch] text-[14px] leading-relaxed text-white/85">
+              Inspector-level lawn care across DC & Maryland.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <LinkButton to="/app/book" className="h-11 flex-1 bg-accent text-accent-foreground">
+                Book now
               </LinkButton>
-              <LinkButton to="/app/book" variant="outline" full>
-                Get a Quote
+              <LinkButton
+                to="/app/services"
+                variant="outline"
+                className="h-11 flex-1 border-white/35 bg-white/10 text-white"
+              >
+                Services
               </LinkButton>
             </div>
-          </div>
-        </Card>
-
-        <OfferBanner />
-
-        {/* Quick Actions */}
-        <section>
-          <SectionLabel>Quick Actions</SectionLabel>
-          <div className="mt-3 grid grid-cols-3 gap-2.5">
-            {QUICK_ACTIONS.map((action) => {
-              const Icon = action.icon;
-              const content = (
-                <>
-                  <span className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon size={22} strokeWidth={1.9} />
-                  </span>
-                  <span className="text-center text-[12px] font-semibold leading-tight text-foreground">
-                    {action.label}
-                  </span>
-                </>
-              );
-              if ("action" in action && action.action === "call") {
-                return (
-                  <button
-                    key={action.id}
-                    type="button"
-                    onClick={() => setCallSheet(true)}
-                    className="pressable flex min-h-[96px] flex-col items-center justify-center rounded-xl border border-divider/80 bg-card px-2 py-3 shadow-[0_6px_18px_rgba(6,44,29,0.05)]"
-                  >
-                    {content}
-                  </button>
-                );
-              }
-              return (
-                <Link
-                  key={action.id}
-                  to={(action as { to: string }).to as "/"}
-                  className="pressable flex min-h-[96px] flex-col items-center justify-center rounded-xl border border-divider/80 bg-card px-2 py-3 shadow-[0_6px_18px_rgba(6,44,29,0.05)]"
-                >
-                  {content}
-                </Link>
-              );
-            })}
           </div>
         </section>
 
-        {/* ZIP check */}
-        <Card>
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 className="text-[17px] font-semibold text-foreground">Check Your ZIP Code</h3>
-              <p className="mt-1 text-[14px] text-text-secondary">{COVERAGE.headline}</p>
-            </div>
-            <MapPin className="mt-0.5 shrink-0 text-primary" size={22} />
-          </div>
-          <div className="mt-3 flex gap-2">
-            <Input
-              inputMode="numeric"
-              maxLength={5}
-              placeholder="e.g. 20781"
-              value={zip}
-              onChange={(e) => {
-                setZip(e.target.value.replace(/\D/g, "").slice(0, 5));
-                setZipResult("idle");
-              }}
-              className="h-11"
-            />
-            <Button className="h-11 shrink-0 px-4 text-[15px]" onClick={checkZip}>
-              Check
-            </Button>
-          </div>
-          {zipResult === "covered" ? (
-            <Badge tone="success" className="mt-3">
-              We cover this ZIP
-            </Badge>
-          ) : null}
-          {zipResult === "uncovered" ? (
-            <Badge tone="warning" className="mt-3">
-              Outside current coverage — request a quote
-            </Badge>
-          ) : null}
-          <Link
-            to="/app/coverage"
-            className="mt-3 inline-flex items-center gap-1 text-[15px] font-semibold text-primary"
-          >
-            Full coverage map <ChevronRight size={16} />
-          </Link>
-        </Card>
+        {/* Smart action rail */}
+        <section className="grid grid-cols-4 gap-2">
+          <ActionTile
+            icon={<CalendarPlus size={20} />}
+            label="Book"
+            onClick={() => navigate({ to: "/app/book" })}
+          />
+          <ActionTile
+            icon={<MapPin size={20} />}
+            label="Coverage"
+            onClick={() => navigate({ to: "/app/coverage" })}
+          />
+          <ActionTile
+            icon={<Tag size={20} />}
+            label="Pricing"
+            onClick={() => navigate({ to: "/app/pricing" })}
+          />
+          <ActionTile
+            icon={<MessageSquare size={20} />}
+            label="Text"
+            onClick={() => setCallSheet(true)}
+          />
+        </section>
 
-        {/* Our Services */}
+        <OfferBanner />
+
+        {/* Services spotlight */}
         <section>
-          <div className="mb-3 flex items-end justify-between">
-            <SectionLabel className="mb-0">Our Services</SectionLabel>
-            <Link to="/app/services" className="text-[15px] font-semibold text-primary">
-              See All
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-[17px] font-semibold text-foreground">Popular services</h2>
+            <Link to="/app/services" className="text-[14px] font-semibold text-primary">
+              See all
             </Link>
           </div>
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar">
-            {CORE_CATEGORIES.map((service) => (
+          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 no-scrollbar">
+            {CORE_CATEGORIES.slice(0, 5).map((service) => (
               <Link
                 key={service.id}
                 to="/app/services/$serviceId"
                 params={{ serviceId: service.id }}
-                className="pressable w-[210px] shrink-0 snap-start overflow-hidden rounded-xl border border-divider/80 bg-card shadow-[0_8px_20px_rgba(6,44,29,0.06)]"
+                className="pressable w-[168px] shrink-0 overflow-hidden rounded-xl bg-card shadow-[0_8px_20px_rgba(6,44,29,0.07)] ring-1 ring-divider/70"
               >
-                <img
-                  src={service.image}
-                  alt=""
-                  className="aspect-[4/3] w-full object-cover"
-                />
+                <img src={service.image} alt="" className="aspect-[1/1] w-full object-cover" />
                 <div className="p-3">
-                  <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-foreground">
-                    {service.title}
+                  <p className="line-clamp-2 text-[14px] font-semibold leading-snug text-foreground">
+                    {service.shortTitle}
                   </p>
-                  <p className="mt-1 text-[13px] font-medium text-primary">{service.priceFrom}</p>
+                  <p className="mt-1 text-[12px] font-semibold text-primary">{service.priceFrom}</p>
                 </div>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* Why ACL stats */}
-        <section>
-          <SectionLabel>Why ACL Inspects</SectionLabel>
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
-            {STATS.map((stat) => (
-              <Card key={stat.label} className="bg-primary text-primary-foreground">
-                <p className="font-display text-[32px] font-semibold leading-none text-accent">
-                  {stat.value}
-                </p>
-                <p className="mt-2 text-[14px] font-medium text-primary-foreground/85">
-                  {stat.label}
-                </p>
-              </Card>
-            ))}
-          </div>
+        {/* Trust strip + featured package */}
+        <section className="grid grid-cols-2 gap-2">
+          {STATS.map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl bg-primary px-3 py-4 text-primary-foreground"
+            >
+              <p className="font-display text-[28px] font-bold leading-none text-accent">
+                {stat.value}
+              </p>
+              <p className="mt-1.5 text-[12px] font-medium text-primary-foreground/80">
+                {stat.label}
+              </p>
+            </div>
+          ))}
         </section>
 
-        {/* How We Work */}
-        <section>
-          <div className="mb-3 flex items-end justify-between">
-            <SectionLabel className="mb-0">How We Work</SectionLabel>
-            <Link to="/app/how-we-work" className="text-[15px] font-semibold text-primary">
-              Details
-            </Link>
-          </div>
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar">
-            {HOW_WE_WORK.map((step) => (
-              <Card key={step.step} className="w-[220px] shrink-0 snap-start">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-primary">
-                  Step {step.step}
-                </p>
-                <h3 className="mt-1 text-[17px] font-semibold text-foreground">{step.title}</h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-text-secondary">{step.text}</p>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        {/* Who We Serve */}
-        <section>
-          <SectionLabel>Who We Serve</SectionLabel>
-          <div className="mt-3 space-y-2.5">
-            {WHO_WE_SERVE.map((audience) => (
+        <section className="overflow-hidden rounded-xl border border-divider/80 bg-card">
+          <div className="flex items-stretch">
+            <div className="min-w-0 flex-1 p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-text-secondary">
+                Starting at
+              </p>
+              <h3 className="mt-1 text-[17px] font-semibold text-foreground">{featured.name}</h3>
+              <p className="mt-1 text-[13px] text-text-secondary">
+                {featured.features.slice(0, 2).join(" · ")}
+              </p>
               <Link
-                key={audience.id}
-                to="/app/serve/$audience"
-                params={{ audience: audience.id }}
-                className="pressable flex overflow-hidden rounded-xl border border-divider/80 bg-card shadow-[0_6px_18px_rgba(6,44,29,0.05)]"
+                to="/app/book"
+                className="mt-3 inline-flex items-center gap-1 text-[14px] font-semibold text-primary"
               >
-                <img
-                  src={audience.image}
-                  alt=""
-                  className="h-[92px] w-[92px] shrink-0 object-cover"
-                />
-                <div className="flex min-w-0 flex-1 items-center justify-between gap-2 p-3">
-                  <div className="min-w-0">
-                    <h3 className="text-[16px] font-semibold text-foreground">{audience.title}</h3>
-                    <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-text-secondary">
-                      {audience.blurb}
-                    </p>
-                  </div>
-                  <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
-                </div>
+                Book this plan <ArrowUpRight size={15} />
               </Link>
-            ))}
+            </div>
+            <div className="flex w-[96px] flex-col items-center justify-center bg-muted px-2 text-center">
+              <p className="font-display text-[26px] font-bold text-primary">{featured.price}</p>
+              <p className="text-[11px] text-text-secondary">/ visit</p>
+            </div>
           </div>
         </section>
 
-        {/* Featured Pricing */}
-        <section>
-          <div className="mb-3 flex items-end justify-between">
-            <SectionLabel className="mb-0">Featured Pricing</SectionLabel>
-            <Link to="/app/pricing" className="text-[15px] font-semibold text-primary">
-              All plans
-            </Link>
-          </div>
-          <div className="space-y-2.5">
-            {FEATURED_PRICING.map((pkg) => (
-              <Card key={pkg.id}>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <Badge tone="default">{pkg.category}</Badge>
-                    <h3 className="mt-2 text-[17px] font-semibold text-foreground">{pkg.name}</h3>
-                    <ul className="mt-2 space-y-1">
-                      {pkg.features.slice(0, 2).map((f) => (
-                        <li key={f} className="text-[14px] text-text-secondary">
-                          · {f}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-display text-[28px] font-semibold leading-none text-primary">
-                      {pkg.price}
-                    </p>
-                    <p className="mt-1 text-[12px] text-text-secondary">/ visit</p>
-                  </div>
-                </div>
-                <LinkButton to="/app/book" full className="mt-3 h-11 text-[15px]">
-                  Book Service
-                </LinkButton>
-              </Card>
+        {/* One social proof card */}
+        <section className="rounded-xl bg-primary p-4 text-primary-foreground">
+          <div className="mb-2 flex gap-0.5 text-accent">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <Star key={i} size={14} fill="currentColor" />
             ))}
           </div>
-        </section>
-
-        {/* Showcase */}
-        <section>
-          <div className="mb-3 flex items-end justify-between">
-            <SectionLabel className="mb-0">Visual Showcase</SectionLabel>
-            <Link to="/app/showcase" className="text-[15px] font-semibold text-primary">
-              Gallery
-            </Link>
-          </div>
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar">
-            {SHOWCASE.map((item) => (
-              <Link
-                key={item.id}
-                to="/app/showcase"
-                className="relative w-[240px] shrink-0 snap-start overflow-hidden rounded-xl"
-              >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="aspect-[4/5] w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-3 text-white">
-                  <p className="text-[16px] font-semibold">{item.title}</p>
-                  <p className="text-[13px] text-white/80">{item.subtitle}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Testimonials */}
-        <section>
-          <SectionLabel>What Clients Say</SectionLabel>
-          <div
-            className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 no-scrollbar"
-            onScroll={(e) => {
-              const el = e.currentTarget;
-              const idx = Math.round(el.scrollLeft / Math.max(el.clientWidth * 0.85, 1));
-              setTestimonialIdx(Math.min(TESTIMONIALS.length - 1, Math.max(0, idx)));
-            }}
-          >
-            {TESTIMONIALS.map((t) => (
-              <Card key={t.name} className="w-[85%] shrink-0 snap-center">
-                <div className="mb-2 flex gap-0.5 text-warning">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} size={14} fill="currentColor" />
-                  ))}
-                </div>
-                <p className="text-[15px] leading-relaxed text-foreground">“{t.quote}”</p>
-                <p className="mt-3 text-[15px] font-semibold text-foreground">{t.name}</p>
-                <p className="text-[13px] text-text-secondary">{t.role}</p>
-              </Card>
-            ))}
-          </div>
-          <div className="mt-3 flex justify-center gap-1.5">
-            {TESTIMONIALS.map((_, i) => (
-              <span
-                key={i}
-                className={cn(
-                  "h-1.5 rounded-full transition-all",
-                  i === testimonialIdx ? "w-4 bg-primary" : "w-1.5 bg-muted-foreground/35",
-                )}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* FAQ preview */}
-        <section>
-          <div className="mb-3 flex items-end justify-between">
-            <SectionLabel className="mb-0">FAQ</SectionLabel>
-            <Link to="/app/faq" className="text-[15px] font-semibold text-primary">
-              View all
-            </Link>
-          </div>
-          <div className="overflow-hidden rounded-xl border border-divider/80 bg-card">
-            {FAQS.slice(0, 3).map((faq, i) => {
-              const open = faqOpen === i;
-              return (
-                <div key={faq.q} className={cn(i > 0 && "border-t border-divider/70")}>
-                  <button
-                    type="button"
-                    className="pressable flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left"
-                    onClick={() => setFaqOpen(open ? null : i)}
-                    aria-expanded={open}
-                  >
-                    <span className="text-[15px] font-semibold text-foreground">{faq.q}</span>
-                    <ChevronRight
-                      size={18}
-                      className={cn(
-                        "shrink-0 text-muted-foreground transition-transform",
-                        open && "rotate-90",
-                      )}
-                    />
-                  </button>
-                  {open ? (
-                    <p className="px-4 pb-3 text-[15px] leading-relaxed text-text-secondary">
-                      {faq.a}
-                    </p>
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Contact strip */}
-        <Card>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-text-secondary">
-            Contact
+          <p className="text-[15px] leading-relaxed text-primary-foreground/95">
+            “{spotlight.quote.slice(0, 140)}…”
           </p>
-          <div className="mt-3 space-y-2 text-[15px]">
-            <a href={`tel:${CONTACT.callTel}`} className="flex items-center gap-2 text-primary">
-              <Phone size={16} /> {CONTACT.callDisplay}
-            </a>
-            <a href={`mailto:${CONTACT.email}`} className="flex items-center gap-2 text-primary">
-              <MessageSquare size={16} /> {CONTACT.email}
-            </a>
-            <p className="text-text-secondary">{CONTACT.officeOneLine}</p>
-            <p className="text-[13px] text-text-secondary">{CONTACT.hours}</p>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[14px] font-semibold">{spotlight.name}</p>
+              <p className="text-[12px] text-primary-foreground/70">{spotlight.role}</p>
+            </div>
+            <Link
+              to="/app/testimonials"
+              className="pressable rounded-lg bg-white/12 px-3 py-2 text-[12px] font-semibold"
+            >
+              More reviews
+            </Link>
           </div>
-          <div className="mt-3">
-            <CallTextInline />
-          </div>
-        </Card>
+        </section>
 
-        <p className="pb-2 text-center text-[13px] leading-relaxed text-text-secondary">
+        <p className="pb-1 text-center text-[12px] leading-relaxed text-text-secondary">
           {BRAND.footerLine}
         </p>
       </div>
@@ -511,16 +249,25 @@ function HomeScreen() {
   );
 }
 
-function SectionLabel({
-  children,
-  className,
+function ActionTile({
+  icon,
+  label,
+  onClick,
 }: {
-  children: ReactNode;
-  className?: string;
+  icon: React.ReactNode;
+  label: string;
+  onClick: () => void;
 }) {
   return (
-    <h2 className={cn("text-[20px] font-semibold tracking-tight text-foreground", className)}>
-      {children}
-    </h2>
+    <button
+      type="button"
+      onClick={onClick}
+      className="pressable flex flex-col items-center gap-1.5 rounded-xl border border-divider/70 bg-card px-1 py-3"
+    >
+      <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        {icon}
+      </span>
+      <span className="text-[11px] font-semibold text-foreground">{label}</span>
+    </button>
   );
 }

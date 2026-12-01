@@ -21,7 +21,7 @@ function PlanScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="My Plan" back fallbackTo="/app/profile" />
-      <div className="px-4 pb-10 pt-2">
+      <div className="px-4 pb-8 pt-3">
         {!plan || guest || !user ? (
           <EmptyState
             title="No active plan"

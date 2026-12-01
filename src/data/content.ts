@@ -79,6 +79,7 @@ export const IMAGES = {
   emptyProperties: ai("empty-properties.jpg"),
   logo: asset("img/logo.png"),
   logoWhite: asset("img/logo-w.png"),
+  favicon: asset("fav-icon.png"),
 } as const;
 
 export const ONBOARDING = [
@@ -641,4 +642,34 @@ export const FEATURED_PRICING = [
 
 export function getService(id: string) {
   return SERVICES.find((s) => s.id === id);
+}
+
+/** Curated gallery images for a service detail screen (hero + related visuals). */
+export function getServiceGallery(serviceId: string): { src: string; label: string }[] {
+  const service = getService(serviceId);
+  if (!service) return [];
+
+  const relatedImgs = service.related
+    .map((id) => getService(id))
+    .filter(Boolean)
+    .map((s) => ({ src: s!.image, label: s!.shortTitle }));
+
+  const common = [
+    { src: IMAGES.showcaseFresh, label: "Fresh Cuts" },
+    { src: IMAGES.showcaseEdges, label: "Clean Edges" },
+    { src: IMAGES.showcaseEquipment, label: "Equipment" },
+    { src: IMAGES.showcaseCared, label: "Cared-For Lawns" },
+    { src: IMAGES.aboutCrew, label: "Our Crew" },
+  ];
+
+  const unique = new Map<string, { src: string; label: string }>();
+  [
+    { src: service.image, label: service.shortTitle },
+    ...relatedImgs,
+    ...common,
+  ].forEach((item) => {
+    if (!unique.has(item.src)) unique.set(item.src, item);
+  });
+
+  return Array.from(unique.values()).slice(0, 6);
 }

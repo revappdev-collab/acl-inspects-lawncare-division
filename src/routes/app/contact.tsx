@@ -44,7 +44,7 @@ function ContactScreen() {
   return (
     <ScreenContainer callBarPadding>
       <AppHeader title="Contact" back />
-      <div className="space-y-6 px-4 pb-10 pt-2">
+      <div className="space-y-6 px-4 pb-8 pt-3">
         <div className="overflow-hidden rounded-xl bg-card">
           <a
             href={`tel:${CONTACT.callTel}`}

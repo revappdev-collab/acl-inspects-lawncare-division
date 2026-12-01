@@ -18,7 +18,7 @@ function TestimonialsScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Testimonials" back />
-      <div className="space-y-4 px-4 pb-10 pt-2">
+      <div className="space-y-4 px-4 pb-8 pt-3">
         <p className="text-[15px] text-text-secondary">
           Real feedback from homeowners, commercial clients, and property managers we serve.
         </p>

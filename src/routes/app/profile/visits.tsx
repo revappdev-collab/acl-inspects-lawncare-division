@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { CalendarDays, ChevronRight, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   AppHeader,
   Badge,
   Button,
-  Card,
   EmptyState,
   LinkButton,
   ScreenContainer,
@@ -13,6 +13,7 @@ import {
 } from "@/components/app/primitives";
 import { IMAGES } from "@/data/content";
 import { useApp, type Visit } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/profile/visits")({
   component: VisitsScreen,
@@ -46,12 +47,19 @@ function VisitsScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Visits" back fallbackTo="/app/profile" />
-      <div className="space-y-4 px-4 pb-10 pt-2">
-        <SegmentedControl
-          options={["Upcoming", "History"]}
-          value={tab}
-          onChange={setTab}
-        />
+      <div className="space-y-5 px-4 pb-8 pt-3">
+        <div>
+          <SegmentedControl
+            options={["Upcoming", "History"]}
+            value={tab}
+            onChange={setTab}
+          />
+          <p className="mt-2.5 text-[13px] text-text-secondary">
+            {tab === "Upcoming"
+              ? `${upcoming.length} scheduled visit${upcoming.length === 1 ? "" : "s"}`
+              : `${history.length} completed visit${history.length === 1 ? "" : "s"}`}
+          </p>
+        </div>
 
         {!list.length ? (
           <EmptyState
@@ -106,22 +114,51 @@ function VisitCard({
         : "default";
 
   return (
-    <Card>
+    <article
+      className={cn(
+        "overflow-hidden rounded-xl border border-divider/80 bg-card",
+        "shadow-[0_8px_20px_rgba(6,44,29,0.06)]",
+      )}
+    >
       <button type="button" className="pressable w-full text-left" onClick={onOpen}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="text-[13px] text-text-secondary">{formatVisitDate(visit.date)}</div>
-            <h3 className="mt-0.5 text-[17px] font-semibold text-foreground">{visit.service}</h3>
-            {visit.crew ? (
-              <p className="mt-1 text-[14px] text-text-secondary">Crew: {visit.crew}</p>
-            ) : null}
+        <div className="flex">
+          <div className="w-1.5 shrink-0 bg-primary" />
+          <div className="min-w-0 flex-1 p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="inline-flex items-center gap-1.5 text-[13px] font-medium text-text-secondary">
+                <CalendarDays size={14} className="text-primary" />
+                {formatVisitDate(visit.date)}
+              </div>
+              <Badge tone={tone}>{visit.status}</Badge>
+            </div>
+
+            <h3 className="mt-2 font-display text-[22px] font-bold leading-tight text-foreground">
+              {visit.service}
+            </h3>
+
+            <div className="mt-3 flex items-center justify-between gap-2">
+              {visit.crew ? (
+                <span className="inline-flex items-center gap-1.5 text-[13px] text-text-secondary">
+                  <Users size={14} />
+                  {visit.crew}
+                </span>
+              ) : (
+                <span />
+              )}
+              <span className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-primary">
+                Details
+                <ChevronRight size={15} />
+              </span>
+            </div>
           </div>
-          <Badge tone={tone}>{visit.status}</Badge>
         </div>
       </button>
+
       {visit.status === "Completed" ? (
-        <div className="mt-3 space-y-2">
-          <p className="text-[13px] text-text-secondary">Photo updates after every visit</p>
+        <div className="border-t border-divider/70 bg-muted/40 px-4 py-3">
+          <p className="mb-2.5 text-[12px] text-text-secondary">
+            Photo updates after every visit
+          </p>
           <div className="flex gap-2">
             <Button className="h-10 flex-1 text-[14px]" variant="outline" onClick={onRebook}>
               Rebook
@@ -132,6 +169,6 @@ function VisitCard({
           </div>
         </div>
       ) : null}
-    </Card>
+    </article>
   );
 }

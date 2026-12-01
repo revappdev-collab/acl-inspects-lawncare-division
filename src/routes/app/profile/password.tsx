@@ -37,7 +37,7 @@ function PasswordScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Change Password" back fallbackTo="/app/profile" />
-      <div className="space-y-4 px-4 pb-10 pt-2">
+      <div className="space-y-4 px-4 pb-8 pt-3">
         <PasswordInput
           label="Current Password"
           value={current}

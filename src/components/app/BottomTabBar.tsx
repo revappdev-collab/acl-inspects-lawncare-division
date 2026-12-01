@@ -12,7 +12,7 @@ const TABS = [
   { to: "/app/home", label: "Home", icon: Home },
   { to: "/app/services", label: "Services", icon: Leaf },
   { to: "/app/book", label: "Book", icon: CalendarPlus, emphasize: true },
-  { to: "/app/pricing", label: "Plans & Pricing", icon: Tag },
+  { to: "/app/pricing", label: "Pricing", icon: Tag },
   { to: "/app/profile", label: "Profile", icon: CircleUserRound },
 ] as const;
 
@@ -22,11 +22,11 @@ export function BottomTabBar({ hidden }: { hidden?: boolean }) {
 
   return (
     <nav
-      className="absolute inset-x-0 bottom-0 z-50 ios-blur hairline-t"
+      className="absolute inset-x-0 bottom-0 z-50 border-t border-white/10 bg-primary"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       aria-label="Primary"
     >
-      <div className="grid h-[49px] grid-cols-5">
+      <div className="grid grid-cols-5 px-1.5 pb-3 pt-3">
         {TABS.map((tab) => {
           const active =
             pathname === tab.to || pathname.startsWith(tab.to + "/");
@@ -35,22 +35,30 @@ export function BottomTabBar({ hidden }: { hidden?: boolean }) {
             <Link
               key={tab.to}
               to={tab.to}
-              className="pressable flex flex-col items-center justify-center gap-0.5"
+              className="pressable flex flex-col items-center justify-center gap-1.5 py-0.5"
               aria-current={active ? "page" : undefined}
             >
-              <Icon
-                size={tab.emphasize ? 26 : 24}
-                strokeWidth={active ? 2.4 : 1.8}
-                fill={active ? "currentColor" : "none"}
-                className={cn(
-                  active ? "text-primary" : "text-text-secondary",
-                  tab.emphasize && !active && "text-primary/80",
-                )}
-              />
               <span
                 className={cn(
-                  "max-w-[72px] truncate text-[10px] font-medium leading-tight",
-                  active ? "text-primary" : "text-text-secondary",
+                  "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
+                  active && "bg-accent/20",
+                  tab.emphasize && !active && "bg-white/10",
+                )}
+              >
+                <Icon
+                  size={tab.emphasize ? 22 : 20}
+                  strokeWidth={active ? 2.5 : 1.9}
+                  fill={active && !tab.emphasize ? "currentColor" : "none"}
+                  className={cn(
+                    active ? "text-accent" : "text-white/70",
+                    tab.emphasize && !active && "text-accent/90",
+                  )}
+                />
+              </span>
+              <span
+                className={cn(
+                  "max-w-[68px] truncate text-[10px] font-semibold leading-none tracking-[0.01em]",
+                  active ? "text-accent" : "text-white/65",
                 )}
               >
                 {tab.label}

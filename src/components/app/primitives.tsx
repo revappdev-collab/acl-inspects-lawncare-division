@@ -45,8 +45,9 @@ export function ScreenContainer({
           "min-h-0 flex-1",
           scroll && "overflow-y-auto overscroll-y-contain no-scrollbar [-webkit-overflow-scrolling:touch]",
           padded && "px-4",
-          tabBarPadding && "pb-[calc(var(--tab-height)+env(safe-area-inset-bottom)+12px)]",
-          callBarPadding && "pb-[calc(var(--tab-height)+env(safe-area-inset-bottom)+72px)]",
+          /* Native: content clears tab bar + 8pt gap */
+          tabBarPadding && "pb-[calc(var(--tab-height)+var(--safe-bottom)+8px)]",
+          callBarPadding && "pb-[calc(var(--tab-height)+var(--safe-bottom)+64px)]",
         )}
       >
         {children}
@@ -55,6 +56,7 @@ export function ScreenContainer({
   );
 }
 
+/** Native iOS navigation bar: 44pt row, centered 17pt semibold title, 44pt actions. */
 export function AppHeader({
   title,
   large = false,
@@ -82,28 +84,34 @@ export function AppHeader({
     <header
       className={cn(
         "sticky top-0 z-40 shrink-0",
-        transparent ? "bg-transparent" : "ios-blur hairline-b",
+        transparent ? "bg-transparent" : "ios-blur",
+        !transparent && "hairline-b",
         scrolled && "hairline-b",
         className,
       )}
       style={{ paddingTop: "var(--safe-top)" }}
     >
-      <div className="relative flex h-11 items-center px-1">
-        <div className="z-10 flex min-w-[44px] items-center justify-start">
+      <div
+        className="relative flex items-center px-2"
+        style={{ height: "var(--header-height)" }}
+      >
+        <div className="relative z-20 flex min-h-11 min-w-[52px] items-center justify-start">
           {back ? <BackButton label={backLabel} fallbackTo={fallbackTo} /> : null}
         </div>
-        <div className="pointer-events-none absolute inset-x-14 flex items-center justify-center">
+        <div className="pointer-events-none absolute inset-x-[72px] flex h-full items-center justify-center">
           {title ? (
-            <h1 className="truncate text-[17px] font-semibold leading-tight text-foreground">
+            <h1 className="max-w-full truncate px-1 text-center text-[17px] font-semibold leading-none tracking-[-0.01em] text-foreground">
               {title}
             </h1>
           ) : null}
         </div>
-        <div className="z-10 ml-auto flex min-w-[44px] items-center justify-end gap-0.5 pr-0.5">
+        <div className="relative z-20 ml-auto flex min-h-11 min-w-[52px] items-center justify-end gap-0.5">
           {right}
         </div>
       </div>
-      {large ? <div className="px-4 pb-2">{children}</div> : children}
+      {children ? (
+        <div className={cn(large ? "px-4 pb-2" : null)}>{children}</div>
+      ) : null}
     </header>
   );
 }
@@ -116,8 +124,8 @@ export function LargeTitleHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="px-4 pb-2">
-      <h1 className="font-display text-[28px] font-bold leading-[1.15] tracking-tight text-foreground">
+    <div className="px-4 pb-2 pt-1">
+      <h1 className="text-[34px] font-bold leading-[41px] tracking-[0.37px] text-foreground">
         {title}
       </h1>
       {children}
@@ -140,15 +148,20 @@ export function BackButton({
     <button
       type="button"
       aria-label="Back"
-      onClick={() =>
-        canGoBack ? router.history.back() : router.navigate({ to: fallbackTo as "/app/home" })
-      }
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (canGoBack) router.history.back();
+        else void router.navigate({ to: fallbackTo as "/app/home" });
+      }}
       className={cn(
-        "pressable inline-flex h-11 min-w-11 items-center justify-center gap-0.5 rounded-lg px-1 text-[17px] font-normal text-primary",
+        "pressable relative z-30 inline-flex h-12 min-w-12 items-center justify-center gap-0.5 rounded-xl",
+        "px-2.5 py-2 text-[17px] font-normal text-primary",
+        "active:bg-primary/10",
         className,
       )}
     >
-      <ChevronLeft size={22} strokeWidth={2.4} />
+      <ChevronLeft size={26} strokeWidth={2.5} className="shrink-0" />
       {label ? <span className="pr-1">{label}</span> : null}
     </button>
   );
@@ -430,7 +443,13 @@ export function SegmentedControl({
   className?: string;
 }) {
   return (
-    <div className={cn("flex rounded-[9px] bg-muted p-0.5", className)} role="tablist">
+    <div
+      className={cn(
+        "flex gap-1 rounded-xl border border-primary/10 bg-primary/[0.06] p-1.5",
+        className,
+      )}
+      role="tablist"
+    >
       {options.map((opt) => {
         const active = opt === value;
         return (
@@ -441,8 +460,10 @@ export function SegmentedControl({
             aria-selected={active}
             onClick={() => onChange(opt)}
             className={cn(
-              "min-h-8 flex-1 rounded-[7px] px-2 text-[13px] font-semibold transition-colors",
-              active ? "bg-surface text-foreground shadow-sm" : "text-text-secondary",
+              "pressable min-h-10 flex-1 rounded-lg px-3 text-[14px] font-semibold tracking-[-0.01em] transition-colors",
+              active
+                ? "bg-primary text-primary-foreground shadow-[0_4px_12px_rgba(6,44,29,0.22)]"
+                : "bg-transparent text-text-secondary hover:text-foreground",
             )}
           >
             {opt}

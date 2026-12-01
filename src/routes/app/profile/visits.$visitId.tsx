@@ -42,7 +42,7 @@ function VisitDetailScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Visit Detail" back fallbackTo="/app/profile/visits" />
-      <div className="space-y-5 px-4 pb-10 pt-2">
+      <div className="space-y-6 px-4 pb-8 pt-3">
         <div>
           <div className="flex items-center gap-2">
             <Badge

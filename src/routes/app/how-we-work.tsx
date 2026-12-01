@@ -17,7 +17,7 @@ function HowWeWorkScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="How We Work" back />
-      <div className="space-y-6 px-4 pb-10 pt-2">
+      <div className="space-y-6 px-4 pb-8 pt-3">
         <p className="text-[16px] leading-relaxed text-text-secondary">
           Trust our lawn care experts in the District of Columbia and Prince George's County, MD.
         </p>

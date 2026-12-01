@@ -40,7 +40,7 @@ function CoverageScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Coverage" back />
-      <div className="space-y-5 px-4 pb-10 pt-2">
+      <div className="space-y-6 px-4 pb-8 pt-3">
         <div>
           <h2 className="font-display text-[28px] font-bold leading-tight text-foreground">
             {COVERAGE.headline}

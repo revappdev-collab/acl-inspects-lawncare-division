@@ -79,7 +79,7 @@ function PropertiesScreen() {
         fallbackTo="/app/profile"
         right={<IconButton icon={Plus} label="Add property" onClick={openAdd} />}
       />
-      <div className="px-4 pb-10 pt-2">
+      <div className="px-4 pb-8 pt-3">
         {!properties.length ? (
           <EmptyState
             image={IMAGES.emptyProperties}

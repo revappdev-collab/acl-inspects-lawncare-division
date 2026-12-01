@@ -22,7 +22,7 @@ function FaqScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="FAQ" back />
-      <div className="space-y-5 px-4 pb-10 pt-2">
+      <div className="space-y-6 px-4 pb-8 pt-3">
         <p className="text-[15px] text-text-secondary">
           Answers to the questions we hear most from DC and Maryland property owners.
         </p>

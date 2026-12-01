@@ -39,7 +39,7 @@ function EditProfileScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Edit Profile" back fallbackTo="/app/profile" />
-      <div className="space-y-4 px-4 pb-10 pt-2">
+      <div className="space-y-4 px-4 pb-8 pt-3">
         <Input label="Full Name" value={name} onChange={(e) => setName(e.target.value)} />
         <Input
           label="Email"

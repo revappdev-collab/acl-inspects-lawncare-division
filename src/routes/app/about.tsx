@@ -21,7 +21,7 @@ function AboutScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="About" back />
-      <div className="space-y-6 px-4 pb-10 pt-2">
+      <div className="space-y-6 px-4 pb-8 pt-3">
         <div className="flex flex-col items-center text-center">
           <BrandLogo variant="color" className="h-16 w-auto" />
           <p className="mt-3 text-[13px] font-medium uppercase tracking-[0.08em] text-text-secondary">

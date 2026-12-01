@@ -30,7 +30,7 @@ function InvoicesScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Invoices" back fallbackTo="/app/profile" />
-      <div className="space-y-5 px-4 pb-10 pt-2">
+      <div className="space-y-6 px-4 pb-8 pt-3">
         {!invoices.length ? (
           <EmptyState
             title="No invoices yet"

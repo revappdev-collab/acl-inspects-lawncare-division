@@ -19,7 +19,7 @@ function ShowcaseScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Visual Showcase" back />
-      <div className="grid grid-cols-2 gap-3 px-4 pb-10 pt-2">
+      <div className="grid grid-cols-2 gap-3 px-4 pb-8 pt-3">
         {SHOWCASE.map((item, i) => (
           <button
             key={item.id}

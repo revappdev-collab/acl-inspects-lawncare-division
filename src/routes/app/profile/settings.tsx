@@ -44,7 +44,7 @@ function NotificationSettingsScreen() {
   return (
     <ScreenContainer>
       <AppHeader title="Notification Settings" back fallbackTo="/app/profile" />
-      <div className="space-y-5 pb-10 pt-2">
+      <div className="space-y-5 pb-8 pt-3">
         <InsetGroupedList
           header="Push"
           footer="Master switch for visit reminders, offers, and quote replies on this device."

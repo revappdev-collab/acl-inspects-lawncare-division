@@ -83,7 +83,7 @@ function ProfileScreen() {
         }
       />
 
-      <div className="space-y-5 px-4 pb-10 pt-2">
+      <div className="space-y-6 px-4 pb-8 pt-3">
         {/* Hero identity card */}
         <div className="relative overflow-hidden rounded-xl bg-primary p-5 text-primary-foreground shadow-[0_14px_32px_rgba(6,44,29,0.28)]">
           <div className="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-accent/20" />

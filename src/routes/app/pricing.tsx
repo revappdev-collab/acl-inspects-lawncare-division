@@ -43,7 +43,7 @@ function PricingScreen() {
         </div>
       </AppHeader>
 
-      <div className="space-y-4 px-4 pb-6">
+      <div className="space-y-4 px-4 pb-8 pt-3">
         <OfferBanner />
 
         {packages.map((pkg) => (

@@ -39,7 +39,7 @@ function NotificationsScreen() {
           ) : null
         }
       />
-      <div className="space-y-5 pb-10 pt-2">
+      <div className="space-y-5 pb-8 pt-3">
         {!hasAny ? (
           <EmptyState
             image={IMAGES.emptyNotifications}

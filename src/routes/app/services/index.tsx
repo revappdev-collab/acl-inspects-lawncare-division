@@ -67,7 +67,7 @@ function ServicesScreen() {
         </div>
       </AppHeader>
 
-      <div className="space-y-6 px-4 pb-6">
+      <div className="space-y-3 px-4 pb-8 pt-3">
         <section className="space-y-2.5">
           {filtered.map((service) => (
             <Link
