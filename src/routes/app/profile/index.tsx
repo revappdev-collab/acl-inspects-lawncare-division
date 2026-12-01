@@ -6,13 +6,11 @@ import {
   CreditCard,
   FileText,
   HelpCircle,
-  Leaf,
   LogOut,
   MapPin,
   MessageSquare,
   Pencil,
   Phone,
-  Settings2,
   Shield,
   Star,
 } from "lucide-react";
@@ -28,10 +26,13 @@ import {
   Toggle,
 } from "@/components/app/primitives";
 import { CONTACT, PAYMENTS, STATS } from "@/config/brand";
-import { useApp, type Appearance, type Booking } from "@/lib/store";
+import { useApp, type Booking } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/app/profile/")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    tab: search.tab === "bookings" ? ("bookings" as const) : undefined,
+  }),
   component: ProfileScreen,
 });
 
@@ -46,24 +47,21 @@ function formatBookingDate(iso: string) {
 
 function ProfileScreen() {
   const navigate = useNavigate();
+  const { tab: tabSearch } = Route.useSearch();
   const {
     user,
     guest,
     plan,
     pushEnabled,
     setPushEnabled,
-    appearance,
-    setAppearance,
     logout,
     pushToast,
-    visits,
     bookings,
     notifications,
   } = useApp();
-  const [tab, setTab] = useState("Overview");
+  const [tab, setTab] = useState(tabSearch === "bookings" ? "My Bookings" : "Overview");
   const [paymentsOpen, setPaymentsOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [appearanceOpen, setAppearanceOpen] = useState(false);
 
   const isGuest = guest || !user;
   const initials = (user?.name ?? "G")
@@ -73,7 +71,9 @@ function ProfileScreen() {
     .slice(0, 2)
     .toUpperCase();
   const unread = notifications.filter((n) => !n.read).length;
-  const upcoming = visits.filter((v) => v.status !== "Completed").length;
+  const upcoming = bookings.filter(
+    (b) => b.status === "Confirmed" || b.status === "Pending",
+  ).length;
 
   const go = (to: string) => navigate({ to: to as "/app/home" });
 
@@ -104,7 +104,14 @@ function ProfileScreen() {
         <SegmentedControl
           options={["Overview", "My Bookings"]}
           value={tab}
-          onChange={setTab}
+          onChange={(value) => {
+            setTab(value);
+            void navigate({
+              to: "/app/profile",
+              search: value === "My Bookings" ? { tab: "bookings" } : {},
+              replace: true,
+            });
+          }}
         />
 
         {tab === "My Bookings" ? (
@@ -194,13 +201,20 @@ function ProfileScreen() {
               <div className="grid grid-cols-4 gap-2">
                 <QuickAction
                   icon={<CalendarDays size={20} />}
-                  label="Visits"
-                  onClick={() => go("/app/profile/visits")}
+                  label="Bookings"
+                  onClick={() => {
+                    setTab("My Bookings");
+                    void navigate({
+                      to: "/app/profile",
+                      search: { tab: "bookings" },
+                      replace: true,
+                    });
+                  }}
                 />
                 <QuickAction
-                  icon={<Leaf size={20} />}
-                  label="My Plan"
-                  onClick={() => go("/app/profile/plan")}
+                  icon={<MessageSquare size={20} />}
+                  label="Chat"
+                  onClick={() => go("/app/profile/chat")}
                 />
                 <QuickAction
                   icon={<MapPin size={20} />}
@@ -220,6 +234,12 @@ function ProfileScreen() {
                 icon={<Pencil size={18} />}
                 title="Edit Profile"
                 onClick={() => go("/app/profile/edit")}
+              />
+              <MenuRow
+                icon={<MessageSquare size={18} />}
+                title="Chat"
+                trailing={`${bookings.length} threads`}
+                onClick={() => go("/app/profile/chat")}
               />
               <MenuRow
                 icon={<Bell size={18} />}
@@ -273,12 +293,6 @@ function ProfileScreen() {
                 <Toggle checked={pushEnabled} onChange={setPushEnabled} label="Push" />
               </div>
               <MenuRow
-                icon={<Settings2 size={18} />}
-                title="Appearance"
-                trailing={appearance}
-                onClick={() => setAppearanceOpen(true)}
-              />
-              <MenuRow
                 icon={<Shield size={18} />}
                 title="Privacy & Terms"
                 onClick={() => pushToast("Legal", "Policies open here.")}
@@ -315,25 +329,6 @@ function ProfileScreen() {
         <p className="text-[13px] leading-relaxed text-text-secondary">{PAYMENTS.paypalFeeNote}</p>
         <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">{PAYMENTS.balanceNote}</p>
         <p className="mt-2 pb-2 text-[13px] leading-relaxed text-text-secondary">{PAYMENTS.tipNote}</p>
-      </Sheet>
-
-      <Sheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} title="Appearance">
-        <SegmentedControl
-          options={["Light", "Dark", "System"]}
-          value={appearance === "system" ? "System" : appearance === "dark" ? "Dark" : "Light"}
-          onChange={(v) => {
-            const map: Record<string, Appearance> = {
-              Light: "light",
-              Dark: "dark",
-              System: "system",
-            };
-            setAppearance(map[v] ?? "system");
-          }}
-          className="mb-4"
-        />
-        <Button full variant="secondary" onClick={() => setAppearanceOpen(false)}>
-          Done
-        </Button>
       </Sheet>
 
       <Sheet open={deleteOpen} onClose={() => setDeleteOpen(false)} title="Delete Account">
@@ -411,6 +406,7 @@ function MyBookingsPanel({
 }
 
 function BookingCard({ booking }: { booking: Booking }) {
+  const navigate = useNavigate();
   const tone =
     booking.status === "Confirmed"
       ? "accent"
@@ -421,7 +417,16 @@ function BookingCard({ booking }: { booking: Booking }) {
           : "default";
 
   return (
-    <article className="overflow-hidden rounded-xl border border-divider/80 bg-card shadow-[0_8px_20px_rgba(6,44,29,0.06)]">
+    <button
+      type="button"
+      onClick={() =>
+        navigate({
+          to: "/app/profile/bookings/$bookingId",
+          params: { bookingId: booking.id },
+        })
+      }
+      className="pressable w-full overflow-hidden rounded-xl border border-divider/80 bg-card text-left shadow-[0_8px_20px_rgba(6,44,29,0.06)]"
+    >
       <div className="flex">
         <div
           className={cn(
@@ -457,11 +462,17 @@ function BookingCard({ booking }: { booking: Booking }) {
 
           <div className="mt-3 flex items-center justify-between border-t border-divider/70 pt-3">
             <span className="text-[13px] text-text-secondary">Estimated total</span>
-            <span className="font-display text-[22px] font-bold text-primary">{booking.amount}</span>
+            <span className="inline-flex items-center gap-2">
+              <span className="font-display text-[22px] font-bold text-primary">
+                {booking.amount}
+              </span>
+              <span className="text-[13px] font-semibold text-primary">Details</span>
+              <ChevronRight size={15} className="text-primary" />
+            </span>
           </div>
         </div>
       </div>
-    </article>
+    </button>
   );
 }
 

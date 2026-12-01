@@ -44,6 +44,9 @@ import { Route as AppProfileVisitsRouteImport } from './routes/app/profile/visit
 import { Route as AppServeAudienceRouteImport } from './routes/app/serve/$audience'
 import { Route as AppServicesIndexRouteImport } from './routes/app/services/index'
 import { Route as AppServicesServiceIdRouteImport } from './routes/app/services/$serviceId'
+import { Route as AppProfileBookingsBookingIdRouteImport } from './routes/app/profile/bookings.$bookingId'
+import { Route as AppProfileChatIndexRouteImport } from './routes/app/profile/chat/index'
+import { Route as AppProfileChatBookingIdRouteImport } from './routes/app/profile/chat/$bookingId'
 import { Route as AppProfileVisitsVisitIdRouteImport } from './routes/app/profile/visits.$visitId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -221,6 +224,22 @@ const AppServicesServiceIdRoute = AppServicesServiceIdRouteImport.update({
   path: '/services/$serviceId',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const AppProfileBookingsBookingIdRoute =
+  AppProfileBookingsBookingIdRouteImport.update({
+    id: '/profile/bookings/$bookingId',
+    path: '/profile/bookings/$bookingId',
+    getParentRoute: () => AppRouteRoute,
+  } as any)
+const AppProfileChatIndexRoute = AppProfileChatIndexRouteImport.update({
+  id: '/profile/chat/',
+  path: '/profile/chat/',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppProfileChatBookingIdRoute = AppProfileChatBookingIdRouteImport.update({
+  id: '/profile/chat/$bookingId',
+  path: '/profile/chat/$bookingId',
+  getParentRoute: () => AppRouteRoute,
+} as any)
 const AppProfileVisitsVisitIdRoute = AppProfileVisitsVisitIdRouteImport.update({
   id: '/$visitId',
   path: '/$visitId',
@@ -263,7 +282,10 @@ export interface FileRoutesByFullPath {
   '/app/book/': typeof AppBookIndexRoute
   '/app/profile/': typeof AppProfileIndexRoute
   '/app/services/': typeof AppServicesIndexRoute
+  '/app/profile/bookings/$bookingId': typeof AppProfileBookingsBookingIdRoute
+  '/app/profile/chat/$bookingId': typeof AppProfileChatBookingIdRoute
   '/app/profile/visits/$visitId': typeof AppProfileVisitsVisitIdRoute
+  '/app/profile/chat/': typeof AppProfileChatIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -301,7 +323,10 @@ export interface FileRoutesByTo {
   '/app/book': typeof AppBookIndexRoute
   '/app/profile': typeof AppProfileIndexRoute
   '/app/services': typeof AppServicesIndexRoute
+  '/app/profile/bookings/$bookingId': typeof AppProfileBookingsBookingIdRoute
+  '/app/profile/chat/$bookingId': typeof AppProfileChatBookingIdRoute
   '/app/profile/visits/$visitId': typeof AppProfileVisitsVisitIdRoute
+  '/app/profile/chat': typeof AppProfileChatIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -340,7 +365,10 @@ export interface FileRoutesById {
   '/app/book/': typeof AppBookIndexRoute
   '/app/profile/': typeof AppProfileIndexRoute
   '/app/services/': typeof AppServicesIndexRoute
+  '/app/profile/bookings/$bookingId': typeof AppProfileBookingsBookingIdRoute
+  '/app/profile/chat/$bookingId': typeof AppProfileChatBookingIdRoute
   '/app/profile/visits/$visitId': typeof AppProfileVisitsVisitIdRoute
+  '/app/profile/chat/': typeof AppProfileChatIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -380,7 +408,10 @@ export interface FileRouteTypes {
     | '/app/book/'
     | '/app/profile/'
     | '/app/services/'
+    | '/app/profile/bookings/$bookingId'
+    | '/app/profile/chat/$bookingId'
     | '/app/profile/visits/$visitId'
+    | '/app/profile/chat/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -418,7 +449,10 @@ export interface FileRouteTypes {
     | '/app/book'
     | '/app/profile'
     | '/app/services'
+    | '/app/profile/bookings/$bookingId'
+    | '/app/profile/chat/$bookingId'
     | '/app/profile/visits/$visitId'
+    | '/app/profile/chat'
   id:
     | '__root__'
     | '/'
@@ -456,7 +490,10 @@ export interface FileRouteTypes {
     | '/app/book/'
     | '/app/profile/'
     | '/app/services/'
+    | '/app/profile/bookings/$bookingId'
+    | '/app/profile/chat/$bookingId'
     | '/app/profile/visits/$visitId'
+    | '/app/profile/chat/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -720,6 +757,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppServicesServiceIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/app/profile/bookings/$bookingId': {
+      id: '/app/profile/bookings/$bookingId'
+      path: '/profile/bookings/$bookingId'
+      fullPath: '/app/profile/bookings/$bookingId'
+      preLoaderRoute: typeof AppProfileBookingsBookingIdRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/profile/chat/': {
+      id: '/app/profile/chat/'
+      path: '/profile/chat'
+      fullPath: '/app/profile/chat/'
+      preLoaderRoute: typeof AppProfileChatIndexRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/app/profile/chat/$bookingId': {
+      id: '/app/profile/chat/$bookingId'
+      path: '/profile/chat/$bookingId'
+      fullPath: '/app/profile/chat/$bookingId'
+      preLoaderRoute: typeof AppProfileChatBookingIdRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
     '/app/profile/visits/$visitId': {
       id: '/app/profile/visits/$visitId'
       path: '/$visitId'
@@ -766,6 +824,9 @@ interface AppRouteRouteChildren {
   AppBookIndexRoute: typeof AppBookIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppServicesIndexRoute: typeof AppServicesIndexRoute
+  AppProfileBookingsBookingIdRoute: typeof AppProfileBookingsBookingIdRoute
+  AppProfileChatBookingIdRoute: typeof AppProfileChatBookingIdRoute
+  AppProfileChatIndexRoute: typeof AppProfileChatIndexRoute
 }
 
 const AppRouteRouteChildren: AppRouteRouteChildren = {
@@ -793,6 +854,9 @@ const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppBookIndexRoute: AppBookIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppServicesIndexRoute: AppServicesIndexRoute,
+  AppProfileBookingsBookingIdRoute: AppProfileBookingsBookingIdRoute,
+  AppProfileChatBookingIdRoute: AppProfileChatBookingIdRoute,
+  AppProfileChatIndexRoute: AppProfileChatIndexRoute,
 }
 
 const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(

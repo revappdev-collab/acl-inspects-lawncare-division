@@ -112,7 +112,7 @@ function BookScreen() {
         <ProgressBar step={step} total={TOTAL_STEPS} />
       </header>
 
-      <div className="space-y-4 px-4 pb-28 pt-3">
+      <div className="space-y-4 px-4 pb-[calc(var(--tab-height)+var(--safe-bottom)+96px)] pt-3">
         {step === 1 ? (
           <div className="space-y-5">
             <section>
@@ -415,17 +415,17 @@ function BookScreen() {
       </div>
 
       <div
-        className="absolute inset-x-0 bottom-0 z-40 border-t border-divider/80 bg-surface/95 px-4 pt-3 ios-blur"
+        className="absolute inset-x-0 z-40 border-t border-divider/80 bg-surface/95 px-4 pb-3 pt-3 ios-blur"
         style={{
-          paddingBottom: "calc(var(--tab-height) + var(--safe-bottom) + 8px)",
+          bottom: "calc(var(--tab-height) + var(--safe-bottom) + 12px)",
         }}
       >
         {step < TOTAL_STEPS ? (
-          <Button full onClick={next}>
+          <Button full className="mb-1" onClick={next}>
             {step === 4 ? "Looks good" : "Continue"}
           </Button>
         ) : (
-          <Button full loading={submitting} onClick={onSubmit}>
+          <Button full className="mb-1" loading={submitting} onClick={onSubmit}>
             Send My Request
           </Button>
         )}

@@ -53,6 +53,14 @@ export type Booking = {
   frequency?: string;
 };
 
+export type ChatMessage = {
+  id: string;
+  bookingId: string;
+  sender: "user" | "office";
+  text: string;
+  time: string;
+};
+
 export type Invoice = {
   id: string;
   title: string;
@@ -112,6 +120,9 @@ type Store = {
   removeProperty: (id: string) => void;
   visits: Visit[];
   bookings: Booking[];
+  chatMessages: ChatMessage[];
+  getBookingMessages: (bookingId: string) => ChatMessage[];
+  sendChatMessage: (bookingId: string, text: string) => void;
   plan: {
     name: string;
     frequency: string;
@@ -231,6 +242,58 @@ const seedBookings: Booking[] = [
   },
 ];
 
+const seedChatMessages: ChatMessage[] = [
+  {
+    id: "c1",
+    bookingId: "b1",
+    sender: "office",
+    text: "Hi Alex — your bi-weekly visit is confirmed for Wed, May 6 (8–11 AM). Crew A is assigned.",
+    time: "Yesterday · 4:12 PM",
+  },
+  {
+    id: "c2",
+    bookingId: "b1",
+    sender: "user",
+    text: "Perfect. Please leave the gate unlocked? The dog will be inside.",
+    time: "Yesterday · 4:18 PM",
+  },
+  {
+    id: "c3",
+    bookingId: "b1",
+    sender: "office",
+    text: "Noted — we’ll check in when the crew arrives.",
+    time: "Yesterday · 4:20 PM",
+  },
+  {
+    id: "c4",
+    bookingId: "b2",
+    sender: "office",
+    text: "Thanks for booking Core Aeration. We’re confirming a crew for May 14 and will update you soon.",
+    time: "Mon · 10:05 AM",
+  },
+  {
+    id: "c5",
+    bookingId: "b2",
+    sender: "user",
+    text: "Can you water beforehand if the soil is dry?",
+    time: "Mon · 10:22 AM",
+  },
+  {
+    id: "c6",
+    bookingId: "b3",
+    sender: "office",
+    text: "Spring cleanup is complete. Bags were left at the curb for pickup.",
+    time: "Apr 8 · 3:40 PM",
+  },
+  {
+    id: "c7",
+    bookingId: "b3",
+    sender: "user",
+    text: "Looks great — thank you!",
+    time: "Apr 8 · 5:01 PM",
+  },
+];
+
 const seedInvoices: Invoice[] = [
   { id: "inv1", title: "April Maintenance", amount: "$120.00", date: "2026-04-22", status: "Paid" },
   { id: "inv2", title: "Core Aeration", amount: "$229.00", date: "2026-04-10", status: "Pending" },
@@ -272,6 +335,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [properties, setProperties] = useState<Property[]>(seedProperties);
   const [visits] = useState<Visit[]>(seedVisits);
   const [bookings] = useState<Booking[]>(seedBookings);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(seedChatMessages);
   const [invoices] = useState<Invoice[]>(seedInvoices);
   const [notifications, setNotifications] = useState(seedNotifications);
   const [pushEnabled, setPushEnabled] = useState(true);
@@ -373,6 +437,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
       removeProperty: (id) => setProperties((list) => list.filter((p) => p.id !== id)),
       visits,
       bookings,
+      chatMessages,
+      getBookingMessages: (bookingId) =>
+        chatMessages.filter((m) => m.bookingId === bookingId),
+      sendChatMessage: (bookingId, text) => {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        const now = new Date().toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        setChatMessages((list) => [
+          ...list,
+          {
+            id: "c" + Date.now(),
+            bookingId,
+            sender: "user",
+            text: trimmed,
+            time: `Today · ${now}`,
+          },
+        ]);
+        window.setTimeout(() => {
+          setChatMessages((list) => [
+            ...list,
+            {
+              id: "c" + (Date.now() + 1),
+              bookingId,
+              sender: "office",
+              text: "Thanks — the office received your message and will follow up shortly.",
+              time: `Today · ${new Date().toLocaleTimeString("en-US", {
+                hour: "numeric",
+                minute: "2-digit",
+              })}`,
+            },
+          ]);
+        }, 900);
+      },
       plan,
       invoices,
       notifications,
@@ -412,6 +512,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       properties,
       visits,
       bookings,
+      chatMessages,
       plan,
       invoices,
       notifications,

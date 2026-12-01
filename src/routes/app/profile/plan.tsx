@@ -62,8 +62,8 @@ function PlanScreen() {
             <LinkButton to="/app/book" full>
               Upgrade / Customize Plan
             </LinkButton>
-            <LinkButton to="/app/profile/visits" variant="outline" full>
-              View Upcoming Visits
+            <LinkButton to="/app/profile" search={{ tab: "bookings" }} variant="outline" full>
+              View My Bookings
             </LinkButton>
           </div>
         )}

@@ -1,4 +1,4 @@
-import { Link, useCanGoBack, useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import {
   Check,
   ChevronLeft,
@@ -67,6 +67,7 @@ export function AppHeader({
   transparent,
   scrolled,
   fallbackTo = "/app/home",
+  fallbackSearch,
   className,
   children,
 }: {
@@ -78,6 +79,7 @@ export function AppHeader({
   transparent?: boolean;
   scrolled?: boolean;
   fallbackTo?: string;
+  fallbackSearch?: Record<string, unknown>;
   className?: string;
   children?: ReactNode;
 }) {
@@ -96,17 +98,23 @@ export function AppHeader({
         className="relative flex items-center px-2"
         style={{ height: "var(--header-height)" }}
       >
-        <div className="relative z-20 flex min-h-11 min-w-[52px] items-center justify-start">
-          {back ? <BackButton label={backLabel} fallbackTo={fallbackTo} /> : null}
+        <div className="relative z-50 flex min-h-12 min-w-[56px] items-center justify-start">
+          {back ? (
+            <BackButton
+              label={backLabel}
+              fallbackTo={fallbackTo}
+              fallbackSearch={fallbackSearch}
+            />
+          ) : null}
         </div>
-        <div className="pointer-events-none absolute inset-x-[72px] flex h-full items-center justify-center">
+        <div className="pointer-events-none absolute inset-x-[76px] flex h-full items-center justify-center">
           {title ? (
             <h1 className="max-w-full truncate px-1 text-center text-[17px] font-semibold leading-none tracking-[-0.01em] text-foreground">
               {title}
             </h1>
           ) : null}
         </div>
-        <div className="relative z-20 ml-auto flex min-h-11 min-w-[52px] items-center justify-end gap-0.5">
+        <div className="relative z-40 ml-auto flex min-h-12 min-w-[56px] items-center justify-end gap-0.5">
           {right}
         </div>
       </div>
@@ -137,14 +145,16 @@ export function LargeTitleHeader({
 export function BackButton({
   label,
   fallbackTo = "/app/home",
+  fallbackSearch,
   className,
 }: {
   label?: string;
   fallbackTo?: string;
+  fallbackSearch?: Record<string, unknown>;
   className?: string;
 }) {
   const router = useRouter();
-  const canGoBack = useCanGoBack();
+
   return (
     <button
       type="button"
@@ -152,17 +162,21 @@ export function BackButton({
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (canGoBack) router.history.back();
-        else void router.navigate({ to: fallbackTo as "/app/home" });
+        // Always go to the explicit parent. history.back() fails often after
+        // splash → onboarding → login replace navigations.
+        void router.navigate({
+          to: (fallbackTo || "/app/home") as "/app/home",
+          search: fallbackSearch as never,
+        });
       }}
       className={cn(
-        "pressable relative z-30 inline-flex h-12 min-w-12 items-center justify-center gap-0.5 rounded-xl",
+        "pressable relative z-50 inline-flex h-12 min-w-12 touch-manipulation items-center justify-center gap-0.5 rounded-xl",
         "px-2.5 py-2 text-[17px] font-normal text-primary",
         "active:bg-primary/10",
         className,
       )}
     >
-      <ChevronLeft size={26} strokeWidth={2.5} className="shrink-0" />
+      <ChevronLeft size={26} strokeWidth={2.5} className="shrink-0" aria-hidden />
       {label ? <span className="pr-1">{label}</span> : null}
     </button>
   );
@@ -712,22 +726,23 @@ export function ProgressBar({ step, total }: { step: number; total: number }) {
   );
 }
 
-export function useEdgeSwipeBack(enabled = true) {
+export function useEdgeSwipeBack(enabled = true, fallbackTo = "/app/home") {
   const router = useRouter();
-  const canGoBack = useCanGoBack();
   const startX = useRef<number | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
     const onStart = (e: TouchEvent) => {
       const x = e.touches[0]?.clientX ?? 0;
-      if (x < 24) startX.current = x;
+      if (x < 28) startX.current = x;
       else startX.current = null;
     };
     const onEnd = (e: TouchEvent) => {
       if (startX.current == null) return;
       const x = e.changedTouches[0]?.clientX ?? 0;
-      if (x - startX.current > 80 && canGoBack) router.history.back();
+      if (x - startX.current > 72) {
+        void router.navigate({ to: (fallbackTo || "/app/home") as "/app/home" });
+      }
       startX.current = null;
     };
     window.addEventListener("touchstart", onStart, { passive: true });
@@ -736,7 +751,7 @@ export function useEdgeSwipeBack(enabled = true) {
       window.removeEventListener("touchstart", onStart);
       window.removeEventListener("touchend", onEnd);
     };
-  }, [enabled, canGoBack, router]);
+  }, [enabled, fallbackTo, router]);
 }
 
 export function PasswordInput(
