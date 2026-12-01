@@ -87,12 +87,12 @@ function BookScreen() {
         className="sticky top-0 z-40 ios-blur hairline-b"
         style={{ paddingTop: "var(--safe-top)" }}
       >
-        <div className="flex h-11 items-center px-1">
+        <div className="flex h-12 items-center px-2">
           {step > 1 ? (
             <button
               type="button"
               onClick={back}
-              className="pressable inline-flex h-11 min-w-11 items-center justify-center px-2 text-[17px] text-primary"
+              className="pressable inline-flex h-11 min-w-11 items-center justify-center rounded-xl border border-primary/10 bg-primary/[0.06] px-3 text-[17px] font-medium text-primary backdrop-blur-sm active:bg-primary/15"
             >
               Back
             </button>

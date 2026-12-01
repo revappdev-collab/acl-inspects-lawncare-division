@@ -170,13 +170,14 @@ export function BackButton({
         });
       }}
       className={cn(
-        "pressable relative z-50 inline-flex h-12 min-w-12 touch-manipulation items-center justify-center gap-0.5 rounded-xl",
-        "px-2.5 py-2 text-[17px] font-normal text-primary",
-        "active:bg-primary/10",
+        "pressable relative z-50 inline-flex h-11 min-w-11 touch-manipulation items-center justify-center gap-0.5 rounded-xl",
+        "border border-primary/10 bg-primary/[0.06] px-2.5 py-2 text-[17px] font-normal text-primary",
+        "shadow-[0_1px_0_rgba(6,44,29,0.04)] backdrop-blur-sm",
+        "active:bg-primary/15",
         className,
       )}
     >
-      <ChevronLeft size={26} strokeWidth={2.5} className="shrink-0" aria-hidden />
+      <ChevronLeft size={24} strokeWidth={2.5} className="shrink-0" aria-hidden />
       {label ? <span className="pr-1">{label}</span> : null}
     </button>
   );

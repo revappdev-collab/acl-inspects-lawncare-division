@@ -95,7 +95,7 @@ function ServiceDetailScreen() {
                 e.stopPropagation();
                 void navigate({ to: "/app/services" });
               }}
-              className="pressable m-1 flex h-12 w-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md active:bg-black/55"
+              className="pressable m-1 flex h-12 w-12 items-center justify-center rounded-xl border border-white/25 bg-black/35 text-white shadow-sm backdrop-blur-md active:bg-black/50"
             >
               <ChevronLeft size={26} strokeWidth={2.5} />
             </button>
