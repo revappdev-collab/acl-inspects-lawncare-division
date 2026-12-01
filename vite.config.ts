@@ -4,7 +4,10 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 const PRODUCTION_BASE = "/";
 
 export default defineConfig({
-  nitro: false,
+  // TanStack Start needs Nitro on Vercel — static dist/client has no index.html.
+  nitro: {
+    preset: "vercel",
+  },
   vite: {
     base: PRODUCTION_BASE,
     server: {

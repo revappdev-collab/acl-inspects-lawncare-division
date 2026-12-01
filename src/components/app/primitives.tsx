@@ -41,6 +41,7 @@ export function ScreenContainer({
       )}
     >
       <div
+        data-screen-scroll={scroll ? "" : undefined}
         className={cn(
           "min-h-0 flex-1",
           scroll && "overflow-y-auto overscroll-y-contain no-scrollbar [-webkit-overflow-scrolling:touch]",

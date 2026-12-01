@@ -29,6 +29,21 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener("change", apply);
   }, [appearance]);
 
+  // Every new screen opens from the top
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    document.querySelectorAll<HTMLElement>("[data-screen-scroll]").forEach((el) => {
+      el.scrollTop = 0;
+    });
+    document
+      .querySelectorAll<HTMLElement>(".phone-shell .overflow-y-auto")
+      .forEach((el) => {
+        el.scrollTop = 0;
+      });
+  }, [pathname]);
+
   const inApp = pathname.startsWith("/app");
   const normalized =
     pathname.length > 1 && pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;

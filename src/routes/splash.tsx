@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { BrandLogo } from "@/components/app/BrandLogo";
 import { BRAND } from "@/config/brand";
 import { IMAGES } from "@/data/content";
-import { useApp } from "@/lib/store";
 
 export const Route = createFileRoute("/splash")({
   head: () => ({
@@ -14,20 +13,13 @@ export const Route = createFileRoute("/splash")({
 
 function SplashScreen() {
   const navigate = useNavigate();
-  const { onboarded, user, guest } = useApp();
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      if (!onboarded) {
-        void navigate({ to: "/onboarding", replace: true });
-      } else if (!user && !guest) {
-        void navigate({ to: "/login", replace: true });
-      } else {
-        void navigate({ to: "/app/home", replace: true });
-      }
+      void navigate({ to: "/onboarding", replace: true });
     }, 2800);
     return () => window.clearTimeout(timer);
-  }, [onboarded, user, guest, navigate]);
+  }, [navigate]);
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col items-center justify-center overflow-hidden bg-[#062c1d] px-6">

@@ -60,7 +60,10 @@ function ServiceDetailScreen() {
 
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col bg-background">
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain no-scrollbar [-webkit-overflow-scrolling:touch]">
+      <div
+        data-screen-scroll=""
+        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain no-scrollbar [-webkit-overflow-scrolling:touch]"
+      >
         {/* Hero */}
         <div className="relative">
           <button

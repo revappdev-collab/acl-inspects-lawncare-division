@@ -41,6 +41,18 @@ export type Visit = {
   photos?: string[];
 };
 
+export type Booking = {
+  id: string;
+  requestId: string;
+  service: string;
+  date: string;
+  timeWindow: string;
+  address: string;
+  status: "Confirmed" | "Pending" | "Completed" | "Cancelled";
+  amount: string;
+  frequency?: string;
+};
+
 export type Invoice = {
   id: string;
   title: string;
@@ -99,6 +111,7 @@ type Store = {
   updateProperty: (id: string, patch: Partial<Property>) => void;
   removeProperty: (id: string) => void;
   visits: Visit[];
+  bookings: Booking[];
   plan: {
     name: string;
     frequency: string;
@@ -184,6 +197,40 @@ const seedVisits: Visit[] = [
   },
 ];
 
+const seedBookings: Booking[] = [
+  {
+    id: "b1",
+    requestId: "ACL-482910",
+    service: "Bi-Weekly Maintenance",
+    date: "2026-05-06",
+    timeWindow: "8–11 AM",
+    address: "1204 Maple Grove Ave, Hyattsville, MD",
+    status: "Confirmed",
+    amount: "$120.00",
+    frequency: "Bi-weekly",
+  },
+  {
+    id: "b2",
+    requestId: "ACL-471203",
+    service: "Core Aeration",
+    date: "2026-05-14",
+    timeWindow: "Anytime",
+    address: "1204 Maple Grove Ave, Hyattsville, MD",
+    status: "Pending",
+    amount: "$229.00",
+  },
+  {
+    id: "b3",
+    requestId: "ACL-458877",
+    service: "Spring Cleanup",
+    date: "2026-04-08",
+    timeWindow: "12–3 PM",
+    address: "1204 Maple Grove Ave, Hyattsville, MD",
+    status: "Completed",
+    amount: "$189.00",
+  },
+];
+
 const seedInvoices: Invoice[] = [
   { id: "inv1", title: "April Maintenance", amount: "$120.00", date: "2026-04-22", status: "Paid" },
   { id: "inv2", title: "Core Aeration", amount: "$229.00", date: "2026-04-10", status: "Pending" },
@@ -224,6 +271,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [onboarded, setOnboarded] = useState(() => readStorage("onboarded") === "1");
   const [properties, setProperties] = useState<Property[]>(seedProperties);
   const [visits] = useState<Visit[]>(seedVisits);
+  const [bookings] = useState<Booking[]>(seedBookings);
   const [invoices] = useState<Invoice[]>(seedInvoices);
   const [notifications, setNotifications] = useState(seedNotifications);
   const [pushEnabled, setPushEnabled] = useState(true);
@@ -324,6 +372,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setProperties((list) => list.map((p) => (p.id === id ? { ...p, ...patch } : p))),
       removeProperty: (id) => setProperties((list) => list.filter((p) => p.id !== id)),
       visits,
+      bookings,
       plan,
       invoices,
       notifications,
@@ -362,6 +411,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       onboarded,
       properties,
       visits,
+      bookings,
       plan,
       invoices,
       notifications,
